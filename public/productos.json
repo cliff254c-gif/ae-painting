@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "title": "Pintura Residencial Interior",
+    "description": "Servicio completo de pintura para interiores con acabados de alta calidad. Incluye preparación de superficies y limpieza final.",
+    "price": 150000,
+    "image": "https://placehold.co/300x300/1a1a1a/d4af37?text=Pintura+Interior",
+    "category": "Pintura"
+  },
+  {
+    "id": 2,
+    "title": "Pintura Comercial",
+    "description": "Pintura profesional para locales comerciales y oficinas. Trabajos rápidos y con mínima interrupción de tu actividad.",
+    "price": 280000,
+    "image": "https://placehold.co/300x300/1a1a1a/d4af37?text=Pintura+Comercial",
+    "category": "Pintura"
+  },
+  {
+    "id": 3,
+    "title": "Acabados Especiales",
+    "description": "Texturas decorativas, estucos venecianos y efectos especiales para paredes. Transformá tus espacios con diseños únicos.",
+    "price": 220000,
+    "image": "https://placehold.co/300x300/1a1a1a/d4af37?text=Acabados",
+    "category": "Pintura"
+  },
+  {
+    "id": 4,
+    "title": "Instalaciones Eléctricas",
+    "description": "Instalación completa de sistemas eléctricos residenciales y comerciales. Cumplimos con todas las normas de seguridad.",
+    "price": 350000,
+    "image": "https://placehold.co/300x300/2c7a7b/d4af37?text=Electricidad",
+    "category": "Electricidad"
+  },
+  {
+    "id": 5,
+    "title": "Reparaciones Eléctricas",
+    "description": "Diagnóstico y reparación de fallas eléctricas. Cambio de tableros, cableado y tomacorrientes.",
+    "price": 120000,
+    "image": "https://placehold.co/300x300/2c7a7b/d4af37?text=Reparacion+Elec",
+    "category": "Electricidad"
+  },
+  {
+    "id": 6,
+    "title": "Iluminación LED",
+    "description": "Diseño e instalación de sistemas de iluminación LED. Ahorro energético y diseño moderno para tus espacios.",
+    "price": 180000,
+    "image": "https://placehold.co/300x300/2c7a7b/d4af37?text=LED",
+    "category": "Electricidad"
+  },
+  {
+    "id": 7,
+    "title": "Reparación de Cañerías",
+    "description": "Detección y reparación de fugas. Cambio de cañerías viejas por nuevas con materiales de primera calidad.",
+    "price": 200000,
+    "image": "https://placehold.co/300x300/d4af37/1a1a1a?text=Canerias",
+    "category": "Plomería"
+  },
+  {
+    "id": 8,
+    "title": "Instalación de Sanitarios",
+    "description": "Instalación profesional de inodoros, lavamanos, duchas y grifería. Trabajo limpio y garantizado.",
+    "price": 250000,
+    "image": "https://placehold.co/300x300/d4af37/1a1a1a?text=Sanitarios",
+    "category": "Plomería"
+  },
+  {
+    "id": 9,
+    "title": "Destapaciones",
+    "description": "Servicio de destapación de cañerías, desagües y cloacas. Atención de urgencias las 24 horas.",
+    "price": 80000,
+    "image": "https://placehold.co/300x300/d4af37/1a1a1a?text=Destapaciones",
+    "category": "Plomería"
+  }
+]

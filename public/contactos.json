@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "nombre": "Cristhian Mauricio",
+    "puesto": "Director General",
+    "email": "cristhian@aepainting.com",
+    "foto": "https://placehold.co/100x100/1a1a1a/d4af37?text=CM"
+  },
+  {
+    "id": 2,
+    "nombre": "Ana García",
+    "puesto": "Jefa de Proyectos",
+    "email": "ana.garcia@aepainting.com",
+    "foto": "https://placehold.co/100x100/1a1a1a/d4af37?text=AG"
+  },
+  {
+    "id": 3,
+    "nombre": "Carlos López",
+    "puesto": "Supervisor Técnico",
+    "email": "carlos.lopez@aepainting.com",
+    "foto": "https://placehold.co/100x100/1a1a1a/d4af37?text=CL"
+  }
+]
