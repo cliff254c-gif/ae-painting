@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
-import TarjetaProducto from '../components/TarjetaProducto';
+  import { useState, useEffect } from 'react';
+  import Item from '../components/Item/Item';
 
-const Servicios = () => {
-  const [productos, setProductos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const Servicios = () => {
+    const [productos, setProductos] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchProductos = async () => {
@@ -72,7 +72,7 @@ const Servicios = () => {
         gap: '2rem' 
       }}>
         {productos.map((producto) => (
-          <TarjetaProducto key={producto.id} producto={producto} />
+          <Item key={producto.id} producto={producto} />
         ))}
       </div>
     </section>

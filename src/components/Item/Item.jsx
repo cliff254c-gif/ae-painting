@@ -1,6 +1,6 @@
-import styles from './TarjetaProducto.module.css';
+import styles from './Item.module.css';
 import { useState } from 'react';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../../context/CartContext';
 import { useNavigate } from 'react-router-dom';
 
 const TarjetaProducto = ({ producto }) => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import ContactForm from '../components/ContactForm';
+import ContactForm from '../components/ContactForm/ContactForm';
 
 const Contacto = () => {
   const [loading, setLoading] = useState(false);

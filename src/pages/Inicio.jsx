@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import TarjetaProducto from '../components/TarjetaProducto';
+import Item from '../components/Item/Item';
 
 const Inicio = () => {
   const [destacados, setDestacados] = useState([]);
@@ -55,8 +55,9 @@ const Inicio = () => {
           <p style={{ textAlign: 'center', color: 'var(--color-accent)' }}>Cargando servicios...</p>
         ) : (
           <div style={styles.grid}>
+
             {destacados.map((producto) => (
-              <TarjetaProducto key={producto.id} producto={producto} />
+              <Item key={producto.id} producto={producto} />
             ))}
           </div>
         )}

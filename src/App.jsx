@@ -1,6 +1,6 @@
 // npm run dev
 import { Routes, Route } from 'react-router-dom';
-import Layout from './components/Layout';
+import Layout from './components/Layout/Layout';
 import Inicio from './pages/Inicio';
 import Servicios from './pages/Servicios';
 import ServicioDetalle from './pages/ServicioDetalle';
