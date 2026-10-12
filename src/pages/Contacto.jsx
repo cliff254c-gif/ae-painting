@@ -46,7 +46,7 @@ const Contacto = () => {
             <div style={styles.iconContainer}>📍</div>
             <h3 style={styles.infoTitle}>Dirección</h3>
             <p style={styles.infoText}>Av. Jujuy y Hipolito Yrigoyen</p>
-            <p style={styles.infoText}>Ciudad, Argentina</p>
+            <p style={styles.infoText}>Ciudad, Buenos Aires</p>
           </div>
 
           <div style={styles.infoCard}>

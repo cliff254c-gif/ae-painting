@@ -1,18 +1,18 @@
 const teamMembers = [
   {
-    name: 'Cristhian Mauricio',
+    name: 'Cristhian Perez',
     role: 'Director General',
-    photo: 'https://placehold.co/80x80/1a1a1a/d4af37?text=CM',
+    photo: 'https://placehold.co/80x80/1a1a1a/d4af37?text=CP',
   },
   {
-    name: 'Ana García',
-    role: 'Jefa de Proyectos',
-    photo: 'https://placehold.co/80x80/1a1a1a/d4af37?text=AG',
+    name: 'Pedro Paramo',
+    role: 'Sub - director General',
+    photo: 'https://placehold.co/80x80/1a1a1a/d4af37?text=PP',
   },
   {
-    name: 'Carlos López',
-    role: 'Supervisor Técnico',
-    photo: 'https://placehold.co/80x80/1a1a1a/d4af37?text=CL',
+    name: 'Gabriel Rolon',
+    role: 'Supervisor Ventas',
+    photo: 'https://placehold.co/80x80/1a1a1a/d4af37?text=GR',
   },
 ];
 

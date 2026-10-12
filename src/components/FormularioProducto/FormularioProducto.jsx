@@ -1,7 +1,7 @@
 // En src/components/FormularioProducto/FormularioProducto.jsx
 import React from 'react';
 
-// Recibe los datos y las funciones por props.
+
 function FormularioProducto({ datosForm, manejarCambio, manejarEnvio }) {
   const formStyle = {
     display: 'flex',
