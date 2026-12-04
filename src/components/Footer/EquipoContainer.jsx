@@ -1,38 +1,56 @@
-const teamMembers = [
-  {
-    name: 'Cristhian Perez',
-    role: 'Director General',
-    photo: 'https://placehold.co/80x80/1a1a1a/d4af37?text=CP',
-  },
-  {
-    name: 'Pedro Paramo',
-    role: 'Sub - director General',
-    photo: 'https://placehold.co/80x80/1a1a1a/d4af37?text=PP',
-  },
-  {
-    name: 'Gabriel Rolon',
-    role: 'Supervisor Ventas',
-    photo: 'https://placehold.co/80x80/1a1a1a/d4af37?text=GR',
-  },
-];
+import { useState, useEffect } from 'react';
+import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { db } from '../../firebase';
 
 const EquipoContainer = () => {
+  const [teamMembers, setTeamMembers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchEquipo = async () => {
+      try {
+        setLoading(true);
+        const q = query(collection(db, 'equipo'), orderBy('orden'));
+        const querySnapshot = await getDocs(q);
+        const miembros = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        setTeamMembers(miembros);
+      } catch (error) {
+        console.error('Error al cargar el equipo:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEquipo();
+  }, []);
+
   return (
     <div style={styles.teamSection}>
       <h3 style={styles.teamTitle}>Nuestro Equipo</h3>
-      <div style={styles.teamCards}>
-        {teamMembers.map((member) => (
-          <div key={member.name} style={styles.card}>
-            <img 
-              src={member.photo} 
-              alt={member.name} 
-              style={styles.photo} 
-            />
-            <h4 style={styles.memberName}>{member.name}</h4>
-            <p style={styles.memberRole}>{member.role}</p>
-          </div>
-        ))}
-      </div>
+      
+      {loading ? (
+        <p style={styles.loadingText}>Cargando equipo...</p>
+      ) : (
+        <div style={styles.teamCards}>
+          {teamMembers.map((member) => (
+            <div key={member.id} style={styles.card}>
+              <img 
+                src={member.foto} 
+                alt={member.nombre} 
+                style={styles.photo}
+                onError={(e) => {
+                  e.target.src = 'https://placehold.co/80x80/cccccc/666666?text=?';
+                }}
+              />
+              <h4 style={styles.memberName}>{member.nombre}</h4>
+              <p style={styles.memberRole}>{member.cargo}</p>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
@@ -78,6 +96,10 @@ const styles = {
     color: 'var(--color-accent)',
     fontSize: '0.85rem',
     fontStyle: 'italic',
+  },
+  loadingText: {
+    color: 'var(--color-accent)',
+    fontSize: '1rem',
   },
 };
 

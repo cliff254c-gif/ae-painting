@@ -1,29 +1,7 @@
-import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import Item from '../components/Item/Item';
+import ItemListContainer from '../components/ItemListContainer';
 
 const Inicio = () => {
-  const [destacados, setDestacados] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  // Cargar servicios destacados (los primeros 3 del JSON)
-  useEffect(() => {
-    const fetchDestacados = async () => {
-      try {
-        const response = await fetch('/productos.json');
-        const data = await response.json();
-        // Tomamos solo los primeros 3 para la home
-        setDestacados(data.slice(0, 3));
-      } catch (error) {
-        console.error("Error al cargar destacados:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDestacados();
-  }, []);
-
   return (
     <div>
       {/* ===== HERO SECTION ===== */}
@@ -43,7 +21,7 @@ const Inicio = () => {
         </div>
       </section>
 
-      {/* ===== SECCIÓN DE SERVICIOS DESTACADOS ===== */}
+      {/* ===== SECCIÓN DE SERVICIOS DESTACADOS (Desde Firestore) ===== */}
       <section style={styles.featuredSection}>
         <div style={styles.sectionHeader}>
           <p style={styles.sectionSubtitle}>Lo mejor de nuestra casa</p>
@@ -51,16 +29,8 @@ const Inicio = () => {
           <div style={styles.divider}></div>
         </div>
 
-        {loading ? (
-          <p style={{ textAlign: 'center', color: 'var(--color-accent)' }}>Cargando servicios...</p>
-        ) : (
-          <div style={styles.grid}>
-
-            {destacados.map((producto) => (
-              <Item key={producto.id} producto={producto} />
-            ))}
-          </div>
-        )}
+        {/* 👇 Ahora usa ItemListContainer con filtro de ofertas */}
+        <ItemListContainer soloOfertas={true} />
 
         <div style={styles.centerButton}>
           <Link to="/servicios" style={styles.secondaryButton}>
@@ -165,11 +135,6 @@ const styles = {
     height: '3px',
     backgroundColor: 'var(--color-accent)',
     margin: '0 auto',
-  },
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-    gap: '2rem',
   },
   centerButton: {
     textAlign: 'center',

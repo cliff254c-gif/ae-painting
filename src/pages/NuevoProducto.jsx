@@ -1,53 +1,142 @@
-// En src/pages/NuevoProducto.jsx
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { doc, setDoc, collection, updateDoc } from 'firebase/firestore';
+import { db } from '../firebase';
 import FormularioProducto from '../components/FormularioProducto/FormularioProducto';
 
 const NuevoProducto = () => {
-  // Estado para los datos del formulario
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Detectar si venimos en modo edición
+  const productoEditar = location.state?.productoEditar;
+  const esEdicion = Boolean(productoEditar);
+
+  const [productoId, setProductoId] = useState(null);
+
   const [datosForm, setDatosForm] = useState({
     nombre: '',
+    descripcion: '',
     precio: '',
+    imagen: '',
+    categoria: 'Pintura',
     stock: '',
-    imagen: ''
+    oferta: false
   });
 
-  // Estado para el loading (ejercicio del profesor)
   const [loading, setLoading] = useState(false);
-
-  // Estado para mensaje de éxito
   const [mensajeExito, setMensajeExito] = useState(false);
+  const [error, setError] = useState('');
 
-  // Función que maneja los cambios en los inputs
+  // Cargar datos del producto si estamos en modo edición
+  useEffect(() => {
+    if (productoEditar) {
+      setProductoId(productoEditar.id);
+      setDatosForm({
+        nombre: productoEditar.nombre || '',
+        descripcion: productoEditar.descripcion || '',
+        precio: productoEditar.precio || '',
+        imagen: productoEditar.imagen || '',
+        categoria: productoEditar.categoria || 'Pintura',
+        stock: productoEditar.stock || '',
+        oferta: productoEditar.oferta || false
+      });
+    }
+  }, [productoEditar]);
+
   const manejarCambio = (e) => {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
     setDatosForm({
       ...datosForm,
-      [name]: value
+      [name]: type === 'checkbox' ? checked : value
     });
   };
 
-  // Función que maneja el envío del formulario
-  const manejarEnvio = (e) => {
+  const manejarEnvio = async (e) => {
     e.preventDefault();
-    
-    // 1. Activar loading
-    setLoading(true);
+    setError('');
     setMensajeExito(false);
 
-    // 2. Simular envío a una API (2 segundos)
-    setTimeout(() => {
-      console.log("Producto agregado:", datosForm);
-      
-      // 3. Desactivar loading y mostrar éxito
+    // === VALIDACIONES ===
+    if (!datosForm.nombre.trim()) {
+      return setError('El nombre es obligatorio');
+    }
+    if (!datosForm.descripcion.trim()) {
+      return setError('La descripción es obligatoria');
+    }
+    if (!datosForm.precio || Number(datosForm.precio) <= 0) {
+      return setError('El precio debe ser mayor a 0');
+    }
+    if (!datosForm.stock || Number(datosForm.stock) < 0) {
+      return setError('El stock no puede ser negativo');
+    }
+    if (!datosForm.imagen.trim()) {
+      return setError('La imagen es obligatoria');
+    }
+
+    setLoading(true);
+
+    try {
+      if (esEdicion && productoId) {
+        // === MODO EDICIÓN: Actualizar documento existente ===
+        await updateDoc(doc(db, 'productos', productoId), {
+          nombre: datosForm.nombre.trim(),
+          descripcion: datosForm.descripcion.trim(),
+          precio: Number(datosForm.precio),
+          imagen: datosForm.imagen.trim(),
+          categoria: datosForm.categoria,
+          stock: Number(datosForm.stock),
+          oferta: datosForm.oferta
+        });
+      } else {
+        // === MODO CREAR: Crear nuevo documento ===
+        const nuevoId = Date.now().toString();
+        await setDoc(doc(collection(db, 'productos'), nuevoId), {
+          nombre: datosForm.nombre.trim(),
+          descripcion: datosForm.descripcion.trim(),
+          precio: Number(datosForm.precio),
+          imagen: datosForm.imagen.trim(),
+          categoria: datosForm.categoria,
+          stock: Number(datosForm.stock),
+          oferta: datosForm.oferta
+        });
+      }
+
+      // Éxito
       setLoading(false);
       setMensajeExito(true);
-      
+
       // Limpiar formulario
-      setDatosForm({ nombre: '', precio: '', stock: '', imagen: '' });
-      
-      // Ocultar mensaje después de 3 segundos
-      setTimeout(() => setMensajeExito(false), 3000);
-    }, 2000);
+      setDatosForm({
+        nombre: '',
+        descripcion: '',
+        precio: '',
+        imagen: '',
+        categoria: 'Pintura',
+        stock: '',
+        oferta: false
+      });
+
+      // Ocultar mensaje después de 3 segundos y volver a la lista
+      setTimeout(() => {
+        setMensajeExito(false);
+        if (esEdicion) {
+          navigate('/lista-productos');
+        }
+      }, 2000);
+    } catch (err) {
+      console.error("Error al guardar producto:", err);
+      setError('Error al guardar el producto. Intentá de nuevo.');
+      setLoading(false);
+    }
+  };
+
+  const handleCancelar = () => {
+    if (esEdicion) {
+      navigate('/lista-productos');
+    } else {
+      navigate('/productos');
+    }
   };
 
   return (
@@ -66,7 +155,7 @@ const NuevoProducto = () => {
           fontSize: '2.5rem',
           fontFamily: 'var(--font-title)'
         }}>
-          Nuevo Producto de Pintura
+          {esEdicion ? 'Editar Producto' : 'Nuevo Producto'}
         </h1>
         <div style={{ 
           width: '60px', 
@@ -88,16 +177,70 @@ const NuevoProducto = () => {
           maxWidth: '24rem',
           margin: '0 auto 2rem'
         }}>
-          ¡Producto agregado exitosamente!
+          ¡{esEdicion ? 'Producto actualizado' : 'Producto agregado'} exitosamente!
         </div>
       )}
 
-      {/* Pasamos las props al componente presentacional */}
+      {error && (
+        <div style={{
+          backgroundColor: '#f8d7da',
+          color: '#721c24',
+          padding: '1rem',
+          borderRadius: '4px',
+          textAlign: 'center',
+          border: '1px solid #f5c6cb',
+          marginBottom: '2rem',
+          maxWidth: '24rem',
+          margin: '0 auto 2rem'
+        }}>
+          {error}
+        </div>
+      )}
+
       <FormularioProducto
         datosForm={datosForm}
         manejarCambio={manejarCambio}
         manejarEnvio={manejarEnvio}
+        loading={loading}
       />
+
+      <div style={{ textAlign: 'center', marginTop: '1rem', display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <button 
+          onClick={handleCancelar} 
+          style={{
+            backgroundColor: 'transparent',
+            color: 'var(--color-primary)',
+            border: '2px solid var(--color-primary)',
+            padding: '0.8rem 1.5rem',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            fontWeight: 'bold',
+            textTransform: 'uppercase',
+            fontSize: '0.85rem'
+          }}
+        >
+          {esEdicion ? 'Cancelar edición' : 'Ver todos los productos'}
+        </button>
+
+        {esEdicion && (
+          <button 
+            onClick={() => navigate('/nuevo-producto')} 
+            style={{
+              backgroundColor: 'var(--color-teal)',
+              color: 'white',
+              border: 'none',
+              padding: '0.8rem 1.5rem',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontWeight: 'bold',
+              textTransform: 'uppercase',
+              fontSize: '0.85rem'
+            }}
+          >
+            + Crear otro producto
+          </button>
+        )}
+      </div>
     </section>
   );
 };
