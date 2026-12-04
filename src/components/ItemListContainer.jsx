@@ -1,35 +1,36 @@
-// src/components/ItemListContainer.jsx
 import { useState, useEffect } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import ItemList from './ItemList';
 
-const ItemListContainer = ({ soloOfertas = false }) => {
+const ItemListContainer = ({ soloOfertas = false, categoria = 'Todas' }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const getProducts = async () => {
       try {
-        // 1. Referencia a la colección 'productos' en Firestore
         const productsCollection = collection(db, 'productos');
-        
-        // 2. Traer todos los documentos
         const productSnapshot = await getDocs(productsCollection);
         
-        // 3. Convertir los documentos a un array de objetos
         const productList = productSnapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data()
         }));
 
-        // 4. Filtrar si solo queremos ofertas
+        let filtered = productList;
+
+        // Filtrar por oferta
         if (soloOfertas) {
-          const filtered = productList.filter(p => p.oferta === true);
-          setProducts(filtered);
-        } else {
-          setProducts(productList);
+          filtered = filtered.filter(p => p.oferta === true);
         }
+
+        // Filtrar por categoría
+        if (categoria !== 'Todas') {
+          filtered = filtered.filter(p => p.categoria === categoria);
+        }
+
+        setProducts(filtered);
       } catch (error) {
         console.error("Error al obtener productos de Firestore:", error);
       } finally {
@@ -38,9 +39,8 @@ const ItemListContainer = ({ soloOfertas = false }) => {
     };
 
     getProducts();
-  }, [soloOfertas]);
+  }, [soloOfertas, categoria]);
 
-  // Estado de carga
   if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--color-accent)' }}>

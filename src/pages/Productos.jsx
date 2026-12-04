@@ -1,8 +1,11 @@
-// src/pages/Productos.jsx
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import ItemListContainer from '../components/ItemListContainer';
 
 const Productos = () => {
+  const [categoriaActiva, setCategoriaActiva] = useState('Todas');
+
+  const categorias = ['Todas', 'Pintura', 'Electricidad', 'Plomería'];
+
   return (
     <div>
       {/* ===== HERO DE PRODUCTOS ===== */}
@@ -27,8 +30,27 @@ const Productos = () => {
             <div style={styles.divider}></div>
           </div>
 
-          {/* 👇 ItemListContainer sin filtro: muestra todos los productos */}
-          <ItemListContainer soloOfertas={false} />
+          {/* 👇 Botones de filtro por categoría */}
+          <div style={styles.filterContainer}>
+            {categorias.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setCategoriaActiva(cat)}
+                style={{
+                  ...styles.filterButton,
+                  ...(categoriaActiva === cat ? styles.filterButtonActive : {})
+                }}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {/* 👇 ItemListContainer con filtro de categoría */}
+          <ItemListContainer 
+            soloOfertas={false} 
+            categoria={categoriaActiva} 
+          />
         </div>
       </section>
     </div>
@@ -97,6 +119,30 @@ const styles = {
     height: '3px',
     backgroundColor: 'var(--color-accent)',
     margin: '0 auto',
+  },
+  filterContainer: {
+    display: 'flex',
+    justifyContent: 'center',
+    gap: '1rem',
+    marginBottom: '2rem',
+    flexWrap: 'wrap',
+  },
+  filterButton: {
+    backgroundColor: 'var(--color-white)',
+    color: 'var(--color-primary)',
+    border: '2px solid var(--color-primary)',
+    padding: '0.7rem 1.5rem',
+    borderRadius: 'var(--border-radius)',
+    cursor: 'pointer',
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+    fontSize: '0.85rem',
+    letterSpacing: '1px',
+    transition: 'var(--transition)',
+  },
+  filterButtonActive: {
+    backgroundColor: 'var(--color-primary)',
+    color: 'var(--color-white)',
   },
 };
 
