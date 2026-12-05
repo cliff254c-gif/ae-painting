@@ -1,61 +1,67 @@
-import { Link } from 'react-router-dom';
+  import { Link } from 'react-router-dom';
 import ItemListContainer from '../components/ItemListContainer';
+import FadeIn from '../components/FadeIn/FadeIn';
 
 const Inicio = () => {
   return (
     <div>
       {/* ===== HERO SECTION ===== */}
-      <section style={styles.hero}>
-        <div style={styles.heroContent}>
-          <p style={styles.heroSubtitle}>SERVICIOS PREMIUM</p>
-          <h1 style={styles.heroTitle}>
-            A&E <span style={{ color: 'var(--color-accent)' }}>Painting</span>
-          </h1>
-          <p style={styles.heroDescription}>
-            Transformamos espacios con elegancia y precisión. <br />
-            Expertos en Pintura, Electricidad y Plomería.
-          </p>
-          <Link to="/servicios" style={styles.heroButton}>
-            Ver Servicios
-          </Link>
-        </div>
-      </section>
+      <FadeIn>
+        <section style={styles.hero}>
+          <div style={styles.heroContent}>
+            <p style={styles.heroSubtitle}>SERVICIOS PREMIUM</p>
+            <h1 style={styles.heroTitle}>
+              A&E <span style={{ color: 'var(--color-accent)' }}>Painting</span>
+            </h1>
+            <p style={styles.heroDescription}>
+              Transformamos espacios con elegancia y precisión. <br />
+              Expertos en Pintura, Electricidad y Plomería.
+            </p>
+            <Link to="/servicios" style={styles.heroButton}>
+              Ver Servicios
+            </Link>
+          </div>
+        </section>
+      </FadeIn>
 
-      {/* ===== SECCIÓN DE SERVICIOS DESTACADOS (Desde Firestore) ===== */}
-      <section style={styles.featuredSection}>
-        <div style={styles.sectionHeader}>
-          <p style={styles.sectionSubtitle}>Lo mejor de nuestra casa</p>
-          <h2 style={styles.sectionTitle}>Servicios Destacados</h2>
-          <div style={styles.divider}></div>
-        </div>
+      {/* ===== SECCIÓN DE SERVICIOS DESTACADOS ===== */}
+      <FadeIn delay={0.2}>
+        <section style={styles.featuredSection}>
+          <div style={styles.sectionHeader}>
+            <p style={styles.sectionSubtitle}>Lo mejor de nuestra casa</p>
+            <h2 style={styles.sectionTitle}>Servicios Destacados</h2>
+            <div style={styles.divider}></div>
+          </div>
 
-        {/* 👇 Ahora usa ItemListContainer con filtro de ofertas */}
-        <ItemListContainer soloOfertas={true} />
+          <ItemListContainer soloOfertas={true} />
 
-        <div style={styles.centerButton}>
-          <Link to="/servicios" style={styles.secondaryButton}>
-            Ver todos los servicios
-          </Link>
-        </div>
-      </section>
+          <div style={styles.centerButton}>
+            <Link to="/servicios" style={styles.secondaryButton}>
+              Ver todos los servicios
+            </Link>
+          </div>
+        </section>
+      </FadeIn>
 
       {/* ===== SECCIÓN INFORMATIVA ===== */}
-      <section style={styles.infoSection}>
-        <div style={styles.infoGrid}>
-          <div style={styles.infoCard}>
-            <h3 style={styles.infoTitle}>🎨 Pintura</h3>
-            <p style={styles.infoText}>Acabados de alta calidad para interiores y exteriores.</p>
+      <FadeIn delay={0.4}>
+        <section style={styles.infoSection}>
+          <div style={styles.infoGrid}>
+            <div style={styles.infoCard}>
+              <h3 style={styles.infoTitle}>🎨 Pintura</h3>
+              <p style={styles.infoText}>Acabados de alta calidad para interiores y exteriores.</p>
+            </div>
+            <div style={styles.infoCard}>
+              <h3 style={styles.infoTitle}>⚡ Electricidad</h3>
+              <p style={styles.infoText}>Instalaciones seguras y mantenimiento preventivo.</p>
+            </div>
+            <div style={styles.infoCard}>
+              <h3 style={styles.infoTitle}>🔧 Plomería</h3>
+              <p style={styles.infoText}>Soluciones rápidas para fugas e instalaciones.</p>
+            </div>
           </div>
-          <div style={styles.infoCard}>
-            <h3 style={styles.infoTitle}>⚡ Electricidad</h3>
-            <p style={styles.infoText}>Instalaciones seguras y mantenimiento preventivo.</p>
-          </div>
-          <div style={styles.infoCard}>
-            <h3 style={styles.infoTitle}>🔧 Plomería</h3>
-            <p style={styles.infoText}>Soluciones rápidas para fugas e instalaciones.</p>
-          </div>
-        </div>
-      </section>
+        </section>
+      </FadeIn>
     </div>
   );
 };

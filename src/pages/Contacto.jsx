@@ -1,28 +1,53 @@
-import { useState } from 'react';
-import ContactForm from '../components/ContactForm/ContactForm';
+import { useState, useRef } from 'react';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from '../firebase';
 
 const Contacto = () => {
   const [loading, setLoading] = useState(false);
+  const [mensajeExito, setMensajeExito] = useState(false);
+  const [error, setError] = useState('');
+  const formRef = useRef(null);
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     
-    // 1. Activar el estado de carga
+    // Obtener valores del formulario
+    const formData = new FormData(e.target);
+    const datos = {
+      nombre: formData.get('nombre').trim(),
+      email: formData.get('email').trim(),
+      telefono: formData.get('telefono').trim(),
+      servicio: formData.get('servicio'),
+      mensaje: formData.get('mensaje').trim(),
+    };
+
+    // Validaciones
+    if (!datos.nombre || !datos.email || !datos.servicio || !datos.mensaje) {
+      setError('Por favor completá todos los campos obligatorios');
+      return;
+    }
+
+    setError('');
     setLoading(true);
 
     try {
-      // 2. Simular una llamada a API (2 segundos de delay)
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      
-      // 3. Aquí iría el código real de envío (fetch a tu backend)
-      console.log('Formulario enviado correctamente');
-      
-      alert('¡Mensaje enviado con éxito! Nos contactaremos pronto.');
-    } catch (error) {
-      console.error('Error al enviar:', error);
-      alert('Hubo un error al enviar el mensaje. Intentá de nuevo.');
+      // Guardar en Firestore
+      await addDoc(collection(db, 'mensajes'), {
+        ...datos,
+        fecha: serverTimestamp(),
+        leido: false
+      });
+
+      // Éxito
+      setMensajeExito(true);
+      formRef.current.reset();
+
+      // Ocultar mensaje después de 4 segundos
+      setTimeout(() => setMensajeExito(false), 4000);
+    } catch (err) {
+      console.error('Error al enviar:', err);
+      setError('Hubo un error al enviar el mensaje. Intentá de nuevo.');
     } finally {
-      // 4. Desactivar el estado de carga (siempre se ejecuta)
       setLoading(false);
     }
   };
@@ -75,7 +100,26 @@ const Contacto = () => {
         <div style={styles.formColumn}>
           <div style={styles.formContainer}>
             <h2 style={styles.formTitle}>Envianos un mensaje</h2>
-            <form onSubmit={handleFormSubmit} style={styles.form}>
+
+            {/* Mensaje de éxito */}
+            {mensajeExito && (
+              <div style={styles.successMessage}>
+                ✅ ¡Mensaje enviado con éxito! Nos contactaremos pronto.
+              </div>
+            )}
+
+            {/* Mensaje de error */}
+            {error && (
+              <div style={styles.errorMessage}>
+                ⚠️ {error}
+              </div>
+            )}
+
+            <form 
+              ref={formRef}
+              onSubmit={handleFormSubmit} 
+              style={styles.form}
+            >
               <div style={styles.formGroup}>
                 <label style={styles.label}>Nombre completo *</label>
                 <input
@@ -304,6 +348,27 @@ const styles = {
     borderRadius: '50%',
     display: 'inline-block',
     animation: 'spin 1s linear infinite',
+  },
+  // 👇 Nuevos estilos para mensajes
+  successMessage: {
+    backgroundColor: '#d4edda',
+    color: '#155724',
+    padding: '1rem',
+    borderRadius: 'var(--border-radius)',
+    border: '1px solid #c3e6cb',
+    marginBottom: '1.5rem',
+    textAlign: 'center',
+    fontSize: '0.95rem',
+  },
+  errorMessage: {
+    backgroundColor: '#f8d7da',
+    color: '#721c24',
+    padding: '1rem',
+    borderRadius: 'var(--border-radius)',
+    border: '1px solid #f5c6cb',
+    marginBottom: '1.5rem',
+    textAlign: 'center',
+    fontSize: '0.95rem',
   },
 };
 

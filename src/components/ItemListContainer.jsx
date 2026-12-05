@@ -3,7 +3,7 @@ import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import ItemList from './ItemList';
 
-const ItemListContainer = ({ soloOfertas = false, categoria = 'Todas' }) => {
+const ItemListContainer = ({ soloOfertas = false, categoria = 'Todas', busqueda = '' }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,6 +30,14 @@ const ItemListContainer = ({ soloOfertas = false, categoria = 'Todas' }) => {
           filtered = filtered.filter(p => p.categoria === categoria);
         }
 
+        // 👇 NUEVO: Filtrar por búsqueda (nombre)
+        if (busqueda.trim() !== '') {
+          const busquedaLower = busqueda.toLowerCase();
+          filtered = filtered.filter(p => 
+            p.nombre.toLowerCase().includes(busquedaLower)
+          );
+        }
+
         setProducts(filtered);
       } catch (error) {
         console.error("Error al obtener productos de Firestore:", error);
@@ -39,7 +47,7 @@ const ItemListContainer = ({ soloOfertas = false, categoria = 'Todas' }) => {
     };
 
     getProducts();
-  }, [soloOfertas, categoria]);
+  }, [soloOfertas, categoria, busqueda]);
 
   if (loading) {
     return (

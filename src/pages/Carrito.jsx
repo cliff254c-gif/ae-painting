@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase';
 
 const Carrito = () => {
@@ -10,6 +10,18 @@ const Carrito = () => {
   const [cuponAplicado, setCuponAplicado] = useState(null);
   const [errorCupon, setErrorCupon] = useState('');
   const [loadingCupon, setLoadingCupon] = useState(false);
+
+  // 👇 NUEVO: Estados para el checkout
+  const [mostrarCheckout, setMostrarCheckout] = useState(false);
+  const [datosCliente, setDatosCliente] = useState({
+    nombre: '',
+    email: '',
+    telefono: '',
+    direccion: '',
+    comentarios: ''
+  });
+  const [enviando, setEnviando] = useState(false);
+  const [pedidoExitoso, setPedidoExitoso] = useState(false);
 
   // Formatear precio
   const formatearPrecio = (precio) => {
@@ -24,7 +36,6 @@ const Carrito = () => {
   const calcularDescuento = () => {
     if (!cuponAplicado) return 0;
     
-    // Si el cupón es específico de categoría (ej: PINTURA20)
     if (cuponAplicado.codigo === 'PINTURA20') {
       const subtotalPintura = cartItems
         .filter(item => item.category === 'Pintura')
@@ -32,7 +43,6 @@ const Carrito = () => {
       return subtotalPintura * (cuponAplicado.porcentaje / 100);
     }
     
-    // Cupón general: aplica sobre el total
     return totalPrice * (cuponAplicado.porcentaje / 100);
   };
 
@@ -47,8 +57,8 @@ const Carrito = () => {
     setLoadingCupon(true);
 
     try {
-      const cuponesRef = collection(db, 'cupones');
-      const q = query(cuponesRef, where('codigo', '==', codigoCupon.trim().toUpperCase()));
+      const { collection, getDocs, query, where } = await import('firebase/firestore');
+      const q = query(collection(db, 'cupones'), where('codigo', '==', codigoCupon.trim().toUpperCase()));
       const querySnapshot = await getDocs(q);
 
       if (querySnapshot.empty) {
@@ -60,14 +70,12 @@ const Carrito = () => {
       const cuponDoc = querySnapshot.docs[0];
       const cuponData = { id: cuponDoc.id, ...cuponDoc.data() };
 
-      // Verificar si está activo
       if (!cuponData.activo) {
         setErrorCupon('Este cupón ya no está activo');
         setLoadingCupon(false);
         return;
       }
 
-      // Verificar fecha de vencimiento
       const hoy = new Date().toISOString().split('T')[0];
       if (cuponData.fechaVencimiento < hoy) {
         setErrorCupon('Este cupón ya venció');
@@ -75,7 +83,6 @@ const Carrito = () => {
         return;
       }
 
-      // Verificar si hay productos de la categoría correcta (para cupones específicos)
       if (cuponData.codigo === 'PINTURA20') {
         const hayPintura = cartItems.some(item => item.category === 'Pintura');
         if (!hayPintura) {
@@ -94,21 +101,98 @@ const Carrito = () => {
     }
   };
 
-  // Quitar cupón
   const quitarCupon = () => {
     setCuponAplicado(null);
     setCodigoCupon('');
     setErrorCupon('');
   };
 
+  // 👇 NUEVO: Manejar cambio en formulario de checkout
+  const handleCambioCliente = (e) => {
+    const { name, value } = e.target;
+    setDatosCliente({
+      ...datosCliente,
+      [name]: value
+    });
+  };
+
+  // 👇 NUEVO: Enviar pedido
+  const handleEnviarPedido = async (e) => {
+    e.preventDefault();
+    setEnviando(true);
+
+    try {
+      const pedido = {
+        cliente: {
+          nombre: datosCliente.nombre.trim(),
+          email: datosCliente.email.trim(),
+          telefono: datosCliente.telefono.trim(),
+          direccion: datosCliente.direccion.trim(),
+          comentarios: datosCliente.comentarios.trim()
+        },
+        productos: cartItems.map(item => ({
+          id: item.id,
+          nombre: item.title,
+          categoria: item.category,
+          precio: item.price,
+          cantidad: item.quantity,
+          subtotal: item.price * item.quantity
+        })),
+        subtotal: totalPrice,
+        cupon: cuponAplicado ? {
+          codigo: cuponAplicado.codigo,
+          porcentaje: cuponAplicado.porcentaje,
+          descuento: descuento
+        } : null,
+        total: totalConDescuento,
+        estado: 'pendiente',
+        fecha: serverTimestamp()
+      };
+
+      await addDoc(collection(db, 'pedidos'), pedido);
+
+      // Éxito
+      clearCart();
+      setCuponAplicado(null);
+      setCodigoCupon('');
+      setDatosCliente({
+        nombre: '',
+        email: '',
+        telefono: '',
+        direccion: '',
+        comentarios: ''
+      });
+      setMostrarCheckout(false);
+      setPedidoExitoso(true);
+      setEnviando(false);
+
+      setTimeout(() => setPedidoExitoso(false), 5000);
+    } catch (err) {
+      console.error("Error al enviar pedido:", err);
+      setEnviando(false);
+    }
+  };
+
   // Si el carrito está vacío
   if (cartItems.length === 0) {
     return (
       <section style={styles.emptyContainer}>
-        <h2 style={styles.emptyTitle}>Tu carrito está vacío</h2>
-        <p style={styles.emptyText}>
-          Agregá servicios desde nuestro catálogo para comenzar.
-        </p>
+        {pedidoExitoso ? (
+          <>
+            <div style={styles.successIcon}>✅</div>
+            <h2 style={styles.emptyTitle}>¡Pedido enviado con éxito!</h2>
+            <p style={styles.emptyText}>
+              Nos contactaremos a la brevedad para confirmar tu cotización.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 style={styles.emptyTitle}>Tu carrito está vacío</h2>
+            <p style={styles.emptyText}>
+              Agregá servicios desde nuestro catálogo para comenzar.
+            </p>
+          </>
+        )}
       </section>
     );
   }
@@ -231,9 +315,113 @@ const Carrito = () => {
           <span style={styles.finalTotalPrice}>{formatearPrecio(totalConDescuento)}</span>
         </div>
 
-        <button style={styles.checkoutButton}>
-          Solicitar cotización
-        </button>
+        {/* 👇 NUEVO: Botón que abre el formulario de checkout */}
+        {!mostrarCheckout ? (
+          <button 
+            onClick={() => setMostrarCheckout(true)} 
+            style={styles.checkoutButton}
+          >
+            Solicitar cotización
+          </button>
+        ) : (
+          <div style={styles.checkoutForm}>
+            <h3 style={styles.checkoutTitle}>Datos para la cotización</h3>
+            
+            <form onSubmit={handleEnviarPedido} style={styles.checkoutFields}>
+              <div style={styles.checkoutRow}>
+                <div style={styles.checkoutField}>
+                  <label style={styles.checkoutLabel}>Nombre completo *</label>
+                  <input
+                    type="text"
+                    name="nombre"
+                    value={datosCliente.nombre}
+                    onChange={handleCambioCliente}
+                    required
+                    disabled={enviando}
+                    style={styles.checkoutInput}
+                    placeholder="Juan Perez"
+                  />
+                </div>
+                <div style={styles.checkoutField}>
+                  <label style={styles.checkoutLabel}>Email *</label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={datosCliente.email}
+                    onChange={handleCambioCliente}
+                    required
+                    disabled={enviando}
+                    style={styles.checkoutInput}
+                    placeholder="juan@ejemplo.com"
+                  />
+                </div>
+              </div>
+
+              <div style={styles.checkoutRow}>
+                <div style={styles.checkoutField}>
+                  <label style={styles.checkoutLabel}>Teléfono *</label>
+                  <input
+                    type="tel"
+                    name="telefono"
+                    value={datosCliente.telefono}
+                    onChange={handleCambioCliente}
+                    required
+                    disabled={enviando}
+                    style={styles.checkoutInput}
+                    placeholder="+54 11 1234-5678"
+                  />
+                </div>
+                <div style={styles.checkoutField}>
+                  <label style={styles.checkoutLabel}>Dirección</label>
+                  <input
+                    type="text"
+                    name="direccion"
+                    value={datosCliente.direccion}
+                    onChange={handleCambioCliente}
+                    disabled={enviando}
+                    style={styles.checkoutInput}
+                    placeholder="Av. Siempreviva 742"
+                  />
+                </div>
+              </div>
+
+              <div style={styles.checkoutField}>
+                <label style={styles.checkoutLabel}>Comentarios adicionales</label>
+                <textarea
+                  name="comentarios"
+                  value={datosCliente.comentarios}
+                  onChange={handleCambioCliente}
+                  disabled={enviando}
+                  rows="3"
+                  style={{ ...styles.checkoutInput, resize: 'vertical' }}
+                  placeholder="Detalles adicionales sobre el servicio..."
+                />
+              </div>
+
+              <div style={styles.checkoutButtons}>
+                <button 
+                  type="button" 
+                  onClick={() => setMostrarCheckout(false)}
+                  style={styles.cancelButton}
+                  disabled={enviando}
+                >
+                  Cancelar
+                </button>
+                <button 
+                  type="submit" 
+                  style={{
+                    ...styles.confirmButton,
+                    opacity: enviando ? 0.7 : 1,
+                    cursor: enviando ? 'not-allowed' : 'pointer'
+                  }}
+                  disabled={enviando}
+                >
+                  {enviando ? 'Enviando...' : 'Confirmar pedido'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -508,6 +696,84 @@ const styles = {
     textTransform: 'uppercase',
     letterSpacing: '2px',
     transition: 'var(--transition)',
+  },
+  // 👇 NUEVOS estilos para el formulario de checkout
+  checkoutForm: {
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    padding: '1.5rem',
+    borderRadius: 'var(--border-radius)',
+    border: '1px solid rgba(212, 175, 55, 0.3)',
+  },
+  checkoutTitle: {
+    color: 'var(--color-accent)',
+    fontSize: '1.2rem',
+    marginBottom: '1.5rem',
+    textAlign: 'center',
+    fontFamily: 'var(--font-title)',
+  },
+  checkoutFields: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '1rem',
+  },
+  checkoutRow: {
+    display: 'grid',
+    gridTemplateColumns: '1fr 1fr',
+    gap: '1rem',
+  },
+  checkoutField: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.4rem',
+  },
+  checkoutLabel: {
+    fontSize: '0.85rem',
+    color: 'var(--color-accent)',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+    fontWeight: 'bold',
+  },
+  checkoutInput: {
+    padding: '0.7rem',
+    border: '1px solid rgba(212, 175, 55, 0.3)',
+    borderRadius: 'var(--border-radius)',
+    fontSize: '0.95rem',
+    backgroundColor: 'var(--color-white)',
+    color: 'var(--color-primary)',
+  },
+  checkoutButtons: {
+    display: 'flex',
+    gap: '1rem',
+    marginTop: '1rem',
+  },
+  cancelButton: {
+    flex: 1,
+    backgroundColor: 'transparent',
+    color: 'var(--color-white)',
+    border: '2px solid var(--color-white)',
+    padding: '0.9rem',
+    borderRadius: 'var(--border-radius)',
+    fontWeight: 'bold',
+    cursor: 'pointer',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+  },
+  confirmButton: {
+    flex: 2,
+    backgroundColor: 'var(--color-accent)',
+    color: 'var(--color-primary)',
+    border: 'none',
+    padding: '0.9rem',
+    borderRadius: 'var(--border-radius)',
+    fontWeight: 'bold',
+    cursor: 'pointer',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+    fontSize: '1rem',
+  },
+  successIcon: {
+    fontSize: '4rem',
+    marginBottom: '1rem',
   },
   emptyContainer: {
     textAlign: 'center',

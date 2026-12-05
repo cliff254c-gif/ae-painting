@@ -1,41 +1,42 @@
-import { useState, useEffect } from 'react';
-import TarjetaContacto from '../TarjetaContacto/TarjetaContacto';
+const contactos = [
+  {
+    id: 1,
+    nombre: 'Cristhian Mauricio',
+    cargo: 'Director General',
+    email: 'cristhian@aepainting.com',
+  },
+  {
+    id: 2,
+    nombre: 'Ana García',
+    cargo: 'Jefa de Proyectos',
+    email: 'ana.garcia@aepainting.com',
+  },
+  {
+    id: 3,
+    nombre: 'Carlos López',
+    cargo: 'Supervisor Técnico',
+    email: 'carlos.lopez@aepainting.com',
+  },
+];
 
 const ContactosContainer = () => {
-  const [contactos, setContactos] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchContactos = async () => {
-      try {
-        const response = await fetch('/contactos.json');
-        if (!response.ok) {
-          throw new Error('Error al cargar contactos');
-        }
-        const data = await response.json();
-        setContactos(data);
-      } catch (error) {
-        console.error('Error:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchContactos();
-  }, []);
-
   return (
     <div style={styles.contactSection}>
-      <h3 style={styles.contactTitle}>Nuestro Equipo de Contacto</h3>
-      {loading ? (
-        <p style={styles.loadingText}>Cargando contactos...</p>
-      ) : (
-        <div style={styles.contactGrid}>
-          {contactos.map((contacto) => (
-            <TarjetaContacto key={contacto.id} contacto={contacto} />
-          ))}
-        </div>
-      )}
+      <h3 style={styles.contactTitle}>Equipo de Contacto</h3>
+      <div style={styles.contactList}>
+        {contactos.map((contacto) => (
+          <div key={contacto.id} style={styles.contactItem}>
+            <span style={styles.contactIcon}>👤</span>
+            <div style={styles.contactInfo}>
+              <strong style={styles.contactName}>{contacto.nombre}</strong>
+              <span style={styles.contactRole}>{contacto.cargo}</span>
+            </div>
+            <a href={`mailto:${contacto.email}`} style={styles.contactEmail}>
+              {contacto.email}
+            </a>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
@@ -43,25 +44,56 @@ const ContactosContainer = () => {
 const styles = {
   contactSection: {
     textAlign: 'center',
-    marginBottom: '3rem',
   },
   contactTitle: {
     color: 'var(--color-accent)',
-    fontSize: '1.5rem',
-    marginBottom: '2rem',
+    fontSize: '1.3rem',
+    marginBottom: '1.5rem',
     letterSpacing: '2px',
     textTransform: 'uppercase',
     fontFamily: 'var(--font-title)',
   },
-  contactGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-    gap: '2rem',
-    justifyContent: 'center',
+  contactList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '1rem',
+    maxWidth: '600px',
+    margin: '0 auto',
   },
-  loadingText: {
+  contactItem: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '1rem',
+    padding: '0.8rem 1.2rem',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: 'var(--border-radius)',
+    border: '1px solid rgba(212, 175, 55, 0.15)',
+    transition: 'var(--transition)',
+  },
+  contactIcon: {
+    fontSize: '1.5rem',
+  },
+  contactInfo: {
+    flex: 1,
+    textAlign: 'left',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.2rem',
+  },
+  contactName: {
+    color: 'var(--color-white)',
+    fontSize: '0.95rem',
+  },
+  contactRole: {
     color: 'var(--color-accent)',
-    fontSize: '1rem',
+    fontSize: '0.8rem',
+    fontStyle: 'italic',
+  },
+  contactEmail: {
+    color: 'var(--color-accent)',
+    fontSize: '0.85rem',
+    textDecoration: 'none',
+    transition: 'var(--transition)',
   },
 };
 
