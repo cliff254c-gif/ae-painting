@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../firebase';
 import { useCart } from '../context/CartContext';
 
 const ServicioDetalle = () => {
@@ -13,20 +15,18 @@ const ServicioDetalle = () => {
     const fetchProducto = async () => {
       try {
         setLoading(true);
-        const response = await fetch('/productos.json');
-        if (!response.ok) {
-          throw new Error('Error al cargar el servicio');
-        }
-        const data = await response.json();
-        const encontrado = data.find((p) => p.id === parseInt(id));
         
-        if (encontrado) {
-          setProducto(encontrado);
+        // Obtener el producto desde Firestore por ID
+        const productoDoc = await getDoc(doc(db, 'productos', id));
+        
+        if (productoDoc.exists()) {
+          setProducto({ id: productoDoc.id, ...productoDoc.data() });
         } else {
           setError('Servicio no encontrado');
         }
       } catch (err) {
-        setError(err.message);
+        console.error('Error al cargar el producto:', err);
+        setError('Error al cargar el servicio');
       } finally {
         setLoading(false);
       }
@@ -55,7 +55,7 @@ const ServicioDetalle = () => {
     return (
       <div style={styles.errorContainer}>
         <h2 style={styles.errorText}>Error: {error}</h2>
-        <Link to="/servicios" style={styles.link}>
+        <Link to="/productos" style={styles.link}>
           Volver al catálogo
         </Link>
       </div>
@@ -66,7 +66,7 @@ const ServicioDetalle = () => {
     return (
       <div style={styles.errorContainer}>
         <h2 style={styles.errorText}>Servicio no encontrado</h2>
-        <Link to="/servicios" style={styles.link}>
+        <Link to="/productos" style={styles.link}>
           Volver al catálogo
         </Link>
       </div>
@@ -74,33 +74,45 @@ const ServicioDetalle = () => {
   }
 
   const handleAddToCart = () => {
-    addToCart(producto);
-    alert(`"${producto.title}" agregado al carrito`);
+    //  Mapear los campos de Firestore al formato que espera el carrito
+    const productoParaCarrito = {
+      id: producto.id,
+      title: producto.nombre,
+      category: producto.categoria,
+      image: producto.imagen,
+      price: producto.precio,
+      description: producto.descripcion,
+    };
+
+    addToCart(productoParaCarrito);
   };
 
   return (
     <section style={styles.container}>
-      <Link to="/servicios" style={styles.backLink}>
+      <Link to="/productos" style={styles.backLink}>
         ← Volver al catálogo
       </Link>
 
       <div style={styles.content}>
         <div style={styles.imageContainer}>
           <img 
-            src={producto.image} 
-            alt={producto.title} 
+            src={producto.imagen} 
+            alt={producto.nombre} 
             style={styles.image}
+            onError={(e) => {
+              e.target.src = 'https://placehold.co/600x400/cccccc/666666?text=Sin+imagen';
+            }}
           />
         </div>
 
         <div style={styles.info}>
-          <span style={styles.category}>{producto.category}</span>
-          <h1 style={styles.title}>{producto.title}</h1>
-          <p style={styles.description}>{producto.description}</p>
+          <span style={styles.category}>{producto.categoria}</span>
+          <h1 style={styles.title}>{producto.nombre}</h1>
+          <p style={styles.description}>{producto.descripcion}</p>
           
           <div style={styles.priceSection}>
             <span style={styles.priceLabel}>Precio:</span>
-            <span style={styles.price}>{formatearPrecio(producto.price)}</span>
+            <span style={styles.price}>{formatearPrecio(producto.precio)}</span>
           </div>
 
           <div style={styles.features}>

@@ -17,8 +17,8 @@ import Registro from './pages/Auth/Registro';
 // Páginas protegidas
 import NuevoProducto from './pages/NuevoProducto';
 import ListaProductos from './pages/ListaProductos';
-import NuevoCupon from './pages/NuevoCupon'; // 👈 NUEVO
-import ListaCupones from './pages/ListaCupones'; // 👈 NUEVO
+import NuevoCupon from './pages/NuevoCupon'; // NUEVO
+import ListaCupones from './pages/ListaCupones'; // NUEVO
 
 // Componente para proteger rutas
 import ProtectedRoute from './components/ProtectedRoute';
@@ -39,7 +39,7 @@ function App() {
         <Route path="login" element={<Login />} />
         <Route path="registro" element={<Registro />} />
 
-        {/* 🔒 Rutas Protegidas: Productos */}
+        {/*  Rutas Protegidas: Productos */}
         <Route 
           path="nuevo-producto" 
           element={
@@ -57,7 +57,7 @@ function App() {
           } 
         />
 
-        {/* 🔒 Rutas Protegidas: Cupones */}
+        {/*  Rutas Protegidas: Cupones */}
         <Route 
           path="nuevo-cupon" 
           element={

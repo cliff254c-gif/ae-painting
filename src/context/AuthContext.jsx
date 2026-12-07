@@ -36,7 +36,7 @@ export const AuthProvider = ({ children }) => {
     return signOut(auth);
   };
 
-  // Escuchar cambios en el estado de autenticación
+  //  cambios en el estado de autenticación
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);

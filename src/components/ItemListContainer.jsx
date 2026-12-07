@@ -30,7 +30,7 @@ const ItemListContainer = ({ soloOfertas = false, categoria = 'Todas', busqueda 
           filtered = filtered.filter(p => p.categoria === categoria);
         }
 
-        // 👇 NUEVO: Filtrar por búsqueda (nombre)
+        //  Filtrar por búsqueda (nombre)
         if (busqueda.trim() !== '') {
           const busquedaLower = busqueda.toLowerCase();
           filtered = filtered.filter(p => 

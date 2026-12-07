@@ -31,7 +31,7 @@ const NavBar = () => {
           </Link>
         </li>
 
-        {/* 👇 Sección de Autenticación */}
+        {/*  Sección de Autenticación */}
         {currentUser ? (
           <>
             <li><Link to="/nuevo-producto" style={styles.link}>Nuevo Prod</Link></li>

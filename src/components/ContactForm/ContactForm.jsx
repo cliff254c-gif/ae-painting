@@ -21,8 +21,7 @@ const ContactForm = ({ loading }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // La lógica de envío real se maneja en el componente padre
-    // Este componente solo muestra el estado visual
+   
   };
 
   if (mensajeEnviado) {

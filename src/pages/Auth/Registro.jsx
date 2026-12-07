@@ -16,7 +16,7 @@ const Registro = () => {
     e.preventDefault();
     setError('');
 
-    // Validación: las contraseñas deben coincidir
+    // Validaciónde contasenas
     if (password !== confirmPassword) {
       return setError('Las contraseñas no coinciden');
     }

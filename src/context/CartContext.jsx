@@ -3,7 +3,6 @@ import { createContext, useState, useContext } from 'react';
 // Creamos el contexto
 const CartContext = createContext();
 
-// Hook personalizado para usar el carrito fácilmente
 export const useCart = () => useContext(CartContext);
 
 // Provider: envuelve la app y provee el estado global

@@ -11,7 +11,7 @@ const Carrito = () => {
   const [errorCupon, setErrorCupon] = useState('');
   const [loadingCupon, setLoadingCupon] = useState(false);
 
-  // 👇 NUEVO: Estados para el checkout
+  //  NUEVO: Estados para el checkout
   const [mostrarCheckout, setMostrarCheckout] = useState(false);
   const [datosCliente, setDatosCliente] = useState({
     nombre: '',
@@ -107,7 +107,7 @@ const Carrito = () => {
     setErrorCupon('');
   };
 
-  // 👇 NUEVO: Manejar cambio en formulario de checkout
+  //  NUEVO: Manejar cambio en formulario de checkout
   const handleCambioCliente = (e) => {
     const { name, value } = e.target;
     setDatosCliente({
@@ -116,7 +116,7 @@ const Carrito = () => {
     });
   };
 
-  // 👇 NUEVO: Enviar pedido
+  //  NUEVO: Enviar pedido
   const handleEnviarPedido = async (e) => {
     e.preventDefault();
     setEnviando(true);
@@ -315,7 +315,7 @@ const Carrito = () => {
           <span style={styles.finalTotalPrice}>{formatearPrecio(totalConDescuento)}</span>
         </div>
 
-        {/* 👇 NUEVO: Botón que abre el formulario de checkout */}
+        {/*  NUEVO: Botón que abre el formulario de checkout */}
         {!mostrarCheckout ? (
           <button 
             onClick={() => setMostrarCheckout(true)} 
@@ -697,7 +697,7 @@ const styles = {
     letterSpacing: '2px',
     transition: 'var(--transition)',
   },
-  // 👇 NUEVOS estilos para el formulario de checkout
+  //  NUEVOS estilos para el formulario de checkout
   checkoutForm: {
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     padding: '1.5rem',

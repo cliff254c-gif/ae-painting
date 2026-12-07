@@ -25,7 +25,7 @@ const Productos = () => {
         </section>
       </FadeIn>
 
-      {/* ===== LISTADO DE PRODUCTOS ===== */}
+      {/*  LISTADO DE PRODUCTOS */}
       <FadeIn delay={0.2}>
         <section style={styles.section}>
           <div style={styles.container}>

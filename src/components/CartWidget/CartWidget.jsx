@@ -5,7 +5,7 @@ const CartWidget = () => {
 
   return (
     <span style={styles.badge}>
-      🛒 <span style={styles.count}>{totalItems}</span>
+       <span style={styles.count}>{totalItems}</span>
     </span>
   );
 };

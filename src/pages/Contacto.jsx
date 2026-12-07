@@ -349,7 +349,7 @@ const styles = {
     display: 'inline-block',
     animation: 'spin 1s linear infinite',
   },
-  // 👇 Nuevos estilos para mensajes
+  //  Nuevos estilos para mensajes
   successMessage: {
     backgroundColor: '#d4edda',
     color: '#155724',

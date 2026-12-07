@@ -9,12 +9,12 @@ const TarjetaProducto = ({ producto }) => {
   const navigate = useNavigate();
 
   const toggleFavorite = (e) => {
-    e.stopPropagation(); // Evita que el click se propague a la tarjeta
+    e.stopPropagation(); 
     setIsFavorite(!isFavorite);
   };
 
   const handleAddToCart = (e) => {
-    e.stopPropagation(); // Evita que el click se propague a la tarjeta
+    e.stopPropagation(); 
     addToCart(producto);
   };
 
